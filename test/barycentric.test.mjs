@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import vm from 'node:vm';import B from '../lib.js';
+const a=B.analyse,ex='0,0\n6,0\n0,6\n2,2';
+test('equal weights at centroid',()=>{const r=a(ex);assert.equal(r.where,'inside');assert.deepEqual(r.numerators,[12,12,12]);assert.equal(r.den,36);});
+test('edge and vertex zero weights',()=>{assert.equal(a('0,0\n6,0\n0,6\n3,3').where,'edge');assert.deepEqual(a('0,0\n6,0\n0,6\n0,0').weights,[1,0,0]);});
+test('outside and collinear extension',()=>{assert.equal(a('0,0\n6,0\n0,6\n4,4').where,'outside');assert.equal(a('0,0\n6,0\n0,6\n9,0').where,'outside');});
+test('exact reconstruction and clockwise order',()=>{const r=a('0,0\n0,6\n6,0\n1,3');assert.deepEqual(r.numerators,[12,18,6]);assert.equal(r.numerators.reduce((a,b)=>a+b),r.den);for(let j=0;j<2;j++)assert.equal(r.numerators.reduce((s,w,i)=>s+w*r.points[i][j],0),r.den*r.points[3][j]);});
+test('digits and refusals',()=>{assert.equal(a('٠،٠\n٦،٠\n٠،٦\n٢،٢').where,'inside');assert.throws(()=>a('1,2'),/أربعة/);assert.throws(()=>a(ex.replace('2,2','21,2')),/إحداثيات/);assert.throws(()=>a('0,0\n1,1\n2,2\n0,0'),/استقامة/);});
+test('browser global and wiring',()=>{const c={};c.self=c;vm.runInNewContext(readFileSync(new URL('../lib.js',import.meta.url),'utf8'),c);assert.equal(c.Barycentric.analyse(ex).den,36);const h=readFileSync(new URL('../index.html',import.meta.url),'utf8');assert.match(h,/src="lib\.js\?v=\d+"/);assert.match(h,/Barycentric\.analyse/);const ids=[...h.matchAll(/\sid="([^"]+)"/g)].map(x=>x[1]);assert.equal(ids.length,new Set(ids).size);});

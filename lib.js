@@ -1,0 +1,5 @@
+(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.Barycentric=factory();}(typeof self!=='undefined'?self:this,function(){
+'use strict';const cross=(a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
+function analyse(raw){const lines=String(raw).trim().replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)<1776?1632:1776))).split(/\r?\n/).filter(s=>s.trim());if(lines.length!==4)throw Error('أدخل أربعة أسطر: ثلاثة رؤوس ثم النقطة المراد فحصها.');const points=lines.map(s=>{const m=s.trim().match(/^(-?\d{1,2})\s*[,،]\s*(-?\d{1,2})$/);if(!m||Math.abs(+m[1])>20||Math.abs(+m[2])>20)throw Error('اكتب كل نقطة بصيغة x,y، بإحداثيات صحيحة من −20 إلى 20.');return [+m[1],+m[2]];});const [a,b,c,p]=points, den=cross(a,b,c);if(den===0)throw Error('رؤوس المثلث على استقامة واحدة أو متطابقة؛ اختر مثلثًا له مساحة.');const numerators=[cross(b,c,p),cross(c,a,p),cross(a,b,p)].map(x=>den<0?-x:x);const weights=numerators.map(x=>x/Math.abs(den));return {points,den:Math.abs(den),numerators,weights,where:numerators.some(x=>x<0)?'outside':numerators.some(x=>x===0)?'edge':'inside'};}
+return {analyse};
+}));
